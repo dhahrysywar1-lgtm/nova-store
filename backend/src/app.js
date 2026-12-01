@@ -1,10 +1,40 @@
+
 const express = require('express');
 const cors = require('cors');
 const pool = require('./db');
 const { corsOrigins } = require('./config');
 const productsRouter = require('./routes/products');
+const client = require('@prometheus-io/client');
 
 const app = express();
+
+// Prometheus metrics
+const register = new client.Registry();
+
+client.collectDefaultMetrics({ register });
+
+const httpRequestsTotal = new client.Counter({
+  name: 'http_requests_total',
+  help: 'Total number of HTTP requests',
+  labelNames: ['method', 'route', 'status'],
+  registers: [register]
+});
+
+app.use((req, res, next) => {
+  res.on('finish', () => {
+    httpRequestsTotal.inc({
+      method: req.method,
+      route: req.route?.path || req.path,
+      status: String(res.statusCode)
+    });
+  });
+  next();
+});
+
+app.get('/metrics', async (_req, res) => {
+  res.set('Content-Type', register.contentType);
+  res.end(await register.metrics());
+});
 
 app.use(cors({ origin: corsOrigins }));
 app.use(express.json({ limit: '100kb' }));
