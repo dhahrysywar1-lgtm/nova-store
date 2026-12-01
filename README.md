@@ -1,159 +1,315 @@
-# NOVA STORE — Premium E-commerce (Angular + Express + MySQL)
+# 🛍️ NOVA STORE
+### Full-Stack E-Commerce Application
 
-TP1 — Application CRUD Full Stack exécutée entièrement sous **WSL2 Ubuntu**, **sans Docker**.
+A modern full-stack e-commerce application built with **Angular, Node.js, Express, and MySQL**, containerized with **Docker Compose** and monitored using **Prometheus and Grafana**.
 
-```
-Angular (4200)  →  API REST JSON (Express, 8000)  →  MySQL (3306)
-```
+[![CI](https://github.com/dhahrysywar1-lgtm/nova-store/actions/workflows/ci.yml/badge.svg)](https://github.com/dhahrysywar1-lgtm/nova-store/actions/workflows/ci.yml)
+![Angular](https://img.shields.io/badge/Angular-19-DD0031?logo=angular&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=node.js&logoColor=white)
+![Express](https://img.shields.io/badge/Express-4-000000?logo=express)
+![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![Prometheus](https://img.shields.io/badge/Prometheus-Monitoring-E6522C?logo=prometheus&logoColor=white)
+![Grafana](https://img.shields.io/badge/Grafana-Dashboards-F46800?logo=grafana&logoColor=white)
 
-## 1. Présentation
+---
 
-Boutique e-commerce moderne : accueil, boutique (recherche, filtre par catégorie, tri par prix, pagination), fiche produit, panier et **dashboard d'administration** (CRUD complet des produits). Tous les produits viennent de MySQL via l'API : rien n'est codé en dur dans Angular.
+## 📌 Table of Contents
 
-## 2. Objectifs du TP
+- [Overview](#-overview)
+- [Features](#-features)
+- [Technology Stack](#-technology-stack)
+- [Architecture](#-architecture)
+- [Project Structure](#-project-structure)
+- [Getting Started](#-getting-started)
+- [Docker Services](#-docker-services)
+- [API Documentation](#-api-documentation)
+- [Testing](#-testing)
+- [CI/CD](#-cicd)
+- [Monitoring](#-monitoring)
+- [Security](#-security)
+- [Future Improvements](#-future-improvements)
 
-- Ajouter / lister / consulter / modifier / supprimer un produit (CRUD).
-- Frontend ↔ backend via **API REST**, backend ↔ **MySQL**, données réellement persistées.
-- Projet organisé en `frontend/` et `backend/`, exécuté dans WSL2 Ubuntu.
+## 🚀 Overview
 
-## 3. Technologies et choix du backend
+Nova Store is a full-stack e-commerce application designed to demonstrate the development and deployment of a modern web application.
 
-| Couche | Technologie |
+The application provides an online shopping experience with product browsing, search, filtering, a shopping cart, and an administration interface for managing products.
+
+The project also integrates containerization, automated testing, continuous integration, and application monitoring.
+
+## ✨ Features
+
+### 🛒 E-Commerce
+- Product catalog and product details.
+- Product search and category filtering.
+- Price sorting and pagination.
+- Shopping cart.
+- Responsive user interface.
+
+### ⚙️ Product Administration
+- Create products.
+- Display and retrieve products.
+- Update product information.
+- Delete products.
+- Backend validation and database persistence.
+
+### 🧪 Quality and Operations
+- REST API with Express.
+- MySQL database integration.
+- Automated backend tests.
+- Docker Compose deployment.
+- GitHub Actions CI workflow.
+- Prometheus metrics collection.
+- Grafana monitoring dashboards.
+
+## 🧰 Technology Stack
+
+| Layer | Technologies |
 |---|---|
-| Frontend | Angular 19, TypeScript, Angular Router, Reactive Forms, HttpClient |
-| Backend | **Node.js + Express** + `mysql2` |
-| Base de données | MySQL 8 |
-| Tests | Jest + Supertest (contre un vrai MySQL) |
+| Frontend | Angular 19, TypeScript, HTML, CSS |
+| Backend | Node.js 22, Express.js |
+| Database | MySQL 8 |
+| Database Driver | mysql2 |
+| Testing | Jest, Supertest |
+| Containers | Docker, Docker Compose |
+| CI/CD | GitHub Actions |
+| Monitoring | Prometheus, Grafana |
+| Version Control | Git, GitHub |
 
-**Pourquoi Express ?** Même langage (TypeScript/JavaScript) que le frontend, installation simple (`npm install`), très bien documenté, et `mysql2` permet des **requêtes paramétrées** (protection contre l'injection SQL) sans configuration lourde.
+## 🏗️ Architecture
 
-## 4. Architecture
-
+```text
+                  USER
+                   |
+                   v
+          ANGULAR FRONTEND
+             Port 8080
+                   |
+                   v
+          EXPRESS REST API
+             Port 8000
+              /       \
+             v         v
+          MYSQL     /metrics
+          Port 3306     |
+                        v
+                   PROMETHEUS
+                    Port 9090
+                        |
+                        v
+                     GRAFANA
+                    Port 3000
 ```
+
+Docker Compose orchestrates the application services and their network communication.
+
+## 📁 Project Structure
+
+```text
 nova-store/
-├── frontend/            Angular (pages, components, services, models)
+│
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+│
 ├── backend/
-│   ├── src/             app.js, server.js, db.js, config.js, validators.js, routes/products.js
-│   ├── scripts/         init-db.js (crée base + table), seed.js (données de démo)
-│   ├── tests/           products.test.js (Jest + Supertest)
-│   └── .env.example
-├── database/            schema.sql, seed.sql, init.sql, create-user.sql
+│   ├── src/
+│   ├── tests/
+│   ├── package.json
+│   └── Dockerfile
+│
+├── frontend/
+│   └── Angular application
+│
+├── database/
+│   ├── schema.sql
+│   ├── seed.sql
+│   └── init.sql
+│
+├── monitoring/
+│   └── prometheus.yml
+│
+├── docker-compose.yml
+├── .dockerignore
+├── .gitignore
 ├── API_DOCUMENTATION.md
 └── README.md
 ```
 
-## 5. Prérequis (WSL2 Ubuntu)
+## 🚀 Getting Started
 
-Ouvrez le terminal **Ubuntu** (pas PowerShell).
+### Prerequisites
 
-```bash
-sudo apt update
-sudo apt install -y mysql-server curl unzip
-```
+Install the following tools:
 
-Node.js 20+ (si `node -v` donne moins de 20 ou rien) :
-```bash
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
-source ~/.bashrc
-nvm install 20
-```
+- Git
+- Docker Desktop with WSL2 integration
+- Docker Compose
+- Node.js 22+ (for local development and tests)
 
-## 6. MySQL : démarrage et création de l'utilisateur
+### 1. Clone the repository
 
 ```bash
-sudo service mysql start
-sudo mysql < database/create-user.sql      # crée l'utilisateur "nova" (pas root)
+git clone https://github.com/dhahrysywar1-lgtm/nova-store.git
+cd nova-store
 ```
-> Le mot de passe par défaut `nova_password_change_me` est un exemple : changez-le dans `database/create-user.sql` **et** dans `backend/.env`. Ne le réutilisez jamais ailleurs.
 
-## 7. Backend
+### 2. Configure environment variables
+
+Create your local `.env.docker` file and configure the variables required by `docker-compose.yml`.
+
+Keep passwords and other secrets out of Git. The local `.env.docker` file should remain untracked.
+
+### 3. Start the application
+
+```bash
+docker compose --env-file .env.docker up --build -d
+```
+
+### 4. Check running services
+
+```bash
+docker compose --env-file .env.docker ps
+```
+
+### 5. Stop the application
+
+```bash
+docker compose --env-file .env.docker down
+```
+
+To stop the services without deleting persistent data, do not add `-v`.
+
+## 🐳 Docker Services
+
+| Service | Purpose | Local URL |
+|---|---|---|
+| Frontend | Angular application | http://localhost:8080 |
+| Backend | Express REST API | http://localhost:8000 |
+| Backend Health | API and database health | http://localhost:8000/api/health |
+| Prometheus | Metrics collection | http://localhost:9090 |
+| Grafana | Monitoring dashboards | http://localhost:3000 |
+| MySQL | Relational database | Port 3306 |
+
+The MySQL database is intended to be accessed by the application through the Docker network.
+
+## 🔌 API Documentation
+
+The backend exposes a REST API for product management.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/health` | Check API and database health |
+| GET | `/api/products` | Retrieve products |
+| GET | `/api/products/:id` | Retrieve a product |
+| POST | `/api/products` | Create a product |
+| PUT | `/api/products/:id` | Update a product |
+| DELETE | `/api/products/:id` | Delete a product |
+| GET | `/metrics` | Expose Prometheus metrics |
+
+For request examples and response formats, see [API_DOCUMENTATION.md](API_DOCUMENTATION.md).
+
+## 🧪 Testing
+
+Backend tests use Jest and Supertest.
+
+Run tests locally:
 
 ```bash
 cd backend
-cp .env.example .env          # puis adaptez DB_PASSWORD si vous l'avez changé
-npm install
-npm run db:init               # crée la base nova_store + la table products
-npm run db:seed               # insère 14 produits (relançable, sans doublons)
-npm start                     # API sur http://localhost:8000
+npm ci
+npm test
 ```
-Mode développement (rechargement auto) : `npm run dev`.
-Alternative SQL pur : `mysql -u nova -p < ../database/init.sql`.
 
-## 8. Frontend (nouveau terminal)
+The test suite covers product operations, validation, error handling, and database interactions.
+
+**Latest recorded local test result:** 16 tests passed.
+
+To build the Angular frontend:
 
 ```bash
 cd frontend
-npm install
-npm start                     # http://localhost:4200
+npm ci
+npx ng build
 ```
-Ouvrez **http://localhost:4200** dans le navigateur Windows (WSL2 redirige `localhost`).
-L'URL de l'API est dans `frontend/src/app/core/config.ts` (`http://localhost:8000/api`).
 
-## 9. Arrêter les services
+## 🔄 CI/CD
 
-- Backend / frontend : `Ctrl + C` dans leur terminal.
-- MySQL : `sudo service mysql stop`.
-- Au prochain démarrage : `sudo service mysql start`, puis `npm start` dans `backend/` et dans `frontend/`.
+GitHub Actions is used to automate project checks.
 
-## 10. Endpoints REST
+The CI workflow is located at:
 
-| Méthode | URL | Action | Codes |
-|---|---|---|---|
-| GET | `/api/health` | État de l'API et de la base | 200 / 503 |
-| GET | `/api/products` | Liste (`?q=`, `?category=`, `?sort=`) | 200 |
-| GET | `/api/products/:id` | Détail | 200 / 404 / 422 |
-| POST | `/api/products` | Création | 201 / 409 / 422 |
-| PUT | `/api/products/:id` | Modification | 200 / 404 / 422 |
-| DELETE | `/api/products/:id` | Suppression | 204 / 404 |
-
-Détails et exemples JSON : voir `API_DOCUMENTATION.md`.
-
-## 11. Tests
-
-Les tests utilisent une base séparée `nova_store_test` (vos données ne sont jamais touchées). MySQL doit être démarré.
-```bash
-cd backend
-npm test
+```text
+.github/workflows/ci.yml
 ```
-Couverture : santé de l'API, création, liste, filtres, consultation, modification (+ vérification directe en base), suppression, produit inexistant (404), données invalides (422), identifiant invalide, doublon (409), JSON malformé (400), tentative d'injection SQL.
 
-Vérifier que le frontend compile : `cd frontend && npx ng build`.
+It includes automated backend and frontend validation.
 
-## 12. Démonstration CRUD (checklist depuis Angular)
+The workflow helps detect integration and code issues before changes are merged into the main branch.
 
-Ouvrez **Admin** (`/admin`) :
+## 📊 Monitoring
 
-1. **Create** : « + Add product » → remplir (ex. *Test TP*, 20, Home, stock 5) → *Create product* → toast de succès, ligne visible.
-2. **Read all** : le tableau liste tous les produits ; les statistiques se mettent à jour.
-3. **Read one** : bouton **View** → fenêtre de détails (avec dates de création/modification).
-4. **Update** : bouton **Edit** → changer le prix → *Save changes* → toast, valeur mise à jour.
-5. **Delete** : bouton **Delete** → confirmation → le produit disparaît.
-6. Côté boutique : `/shop` (recherche, catégorie, tri), fiche produit, ajout au panier, `/cart`.
-7. **Preuve en base** après chaque étape :
-```bash
-mysql -u nova -p -e "SELECT id,name,price,stock,updated_at FROM nova_store.products ORDER BY id DESC LIMIT 5;"
+Nova Store integrates Prometheus and Grafana to observe backend performance.
+
+### Prometheus
+
+Prometheus collects metrics from the backend through:
+
+```text
+http://backend:8000/metrics
 ```
-Les modifications faites dans Angular doivent apparaître dans MySQL.
-Faites des captures d'écran de chaque étape pour le compte rendu.
 
-## 13. Sécurité (à mentionner dans le compte rendu)
+It also monitors its own metrics endpoint.
 
-- Requêtes **paramétrées** partout ; `ORDER BY` limité à une liste blanche.
-- Validation des entrées côté backend (422) et côté Angular (Reactive Forms).
-- Aucun secret dans le code : configuration via `.env` (ignoré par git).
-- **L'administration n'a pas d'authentification** : c'est une démonstration pédagogique, à ne pas exposer publiquement.
-- Pas de paiement : le bouton *Checkout* est une démo.
+### Grafana
 
-## 14. Dépannage
+Grafana connects to Prometheus as a data source and provides dashboards for application monitoring.
 
-| Problème | Solution |
-|---|---|
-| `ECONNREFUSED 127.0.0.1:3306` | `sudo service mysql start` |
-| `Access denied for user 'nova'` | Relancez `sudo mysql < database/create-user.sql` et vérifiez `DB_PASSWORD` dans `.env` |
-| `ER_ACCESS_DENIED` / `Unknown database` | `npm run db:init` dans `backend/` |
-| Angular : « Impossible de joindre le serveur » | Backend non démarré, ou mauvais port dans `core/config.ts` |
-| Erreur CORS dans la console | `CORS_ORIGINS` dans `backend/.env` doit contenir `http://localhost:4200` |
-| `Port 8000 already in use` | Changez `PORT` dans `.env` **et** `API_URL` dans `core/config.ts` |
-| `node: command not found` / version < 20 | Installez Node avec nvm (section 5) |
-| Images produits absentes | Elles sont dans `frontend/public/assets/products/` ; un placeholder s'affiche sinon |
-# test
+Metrics available include:
+
+- Backend availability.
+- HTTP request counts.
+- CPU usage.
+- Process memory usage.
+- Node.js heap usage.
+- HTTP error counts.
+
+Monitoring dashboard screenshots can be added here as the project documentation evolves.
+
+## 🔐 Security
+
+The project includes several security practices:
+
+- Parameterized SQL queries.
+- Backend input validation.
+- Restricted sorting parameters.
+- Environment-based configuration.
+- Exclusion of local environment files from Git.
+- Dependency vulnerability auditing.
+
+**Important:** The administration interface is a learning/demo feature and does not currently provide authentication. The application should not be exposed publicly as a production e-commerce service without additional security controls.
+
+The checkout functionality is a demonstration and does not process real payments.
+
+## 🔮 Future Improvements
+
+- User registration and authentication.
+- Role-based authorization.
+- Secure administration access.
+- Real payment integration.
+- Improved monitoring and alerting.
+- Additional integration and frontend tests.
+- Production deployment.
+
+## 👩‍💻 Author
+
+**Dhahri Siwar**
+
+GitHub: [@dhahrysywar1-lgtm](https://github.com/dhahrysywar1-lgtm)
+
+---
+
+⭐ If you find this project interesting, feel free to explore the repository and its development history.
+
+**Built as a full-stack development and DevOps learning project.**
